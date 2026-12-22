@@ -26,11 +26,11 @@ llm = ChatGoogleGenerativeAI(
 )
 
 class GeneratedTask(BaseModel):
-    title: str = Field(description="Concise technical task title")
-    description: str = Field(description="Implementation details based on project docs")
-    acceptanceCriteria: List[str] = Field(description="List of testable acceptance criteria")
-    priority: str = Field(description="LOW, MEDIUM, or HIGH")
-    storyPoints: int = Field(description="Estimated effort (1, 2, 3, 5, 8)")
+    title: str = Field(description="Concise study topic or activity title")
+    description: str = Field(description="Clear study instructions based on the supplied material")
+    acceptanceCriteria: List[str] = Field(description="Observable learning outcomes")
+    priority: str = Field(description="LOW, MEDIUM, or HIGH, based on exam importance")
+    storyPoints: int = Field(description="Estimated study sessions: 1, 2, 3, 5, or 8")
 
 class TaskListResponse(BaseModel):
     tasks: List[GeneratedTask]
@@ -88,15 +88,15 @@ def answer_project_query(question: str, project_id: str):
     docs = retrieve_project_context(question, project_id)
     if not docs:
         return {
-            "answer": "Is project ke uploaded documents mein isse judi koi jaankari nahi mili.",
+            "answer": "Uploaded study material mein is question se judi jaankari nahi mili.",
             "sources": []
         }
 
     context_str = "\n\n".join(
         [f"[{d['fileName']} - Page {d['page']}]: {d['text']}" for d in docs]
     )
-    prompt = f"""You are DevTask AI, a senior technical project assistant.
-Answer the developer's question strictly using the provided project context. Cite the file name and page number.
+    prompt = f"""You are StudySathi AI, a supportive study assistant.
+Answer the student's question strictly using the provided study material. Explain clearly, use simple language where helpful, and cite the file name and page number. Do not invent facts that are not in the material.
 
 Context:
 {context_str}
@@ -109,15 +109,15 @@ Question: {question}"""
 
 def generate_structured_tasks(feature_prompt: str, project_id: str) -> dict:
     docs = retrieve_project_context(feature_prompt, project_id, limit=6)
-    context_str = "\n\n".join([d["text"] for d in docs]) if docs else "No extra docs provided."
+    context_str = "\n\n".join([d["text"] for d in docs]) if docs else "No study material was provided."
 
     structured_llm = llm.with_structured_output(TaskListResponse)
-    prompt = f"""Break down the following feature request into 3 to 5 actionable engineering tasks using the project's technical specs.
+    prompt = f"""Create a focused study plan with 3 to 5 actionable study activities based on the student's request and supplied material. Each activity should be concrete, realistic, and have clear learning outcomes.
 
-Project Specs Context:
+Study Material Context:
 {context_str}
 
-Feature Request: {feature_prompt}"""
+Student Request: {feature_prompt}"""
 
     result = structured_llm.invoke(prompt)
     return result.model_dump()
