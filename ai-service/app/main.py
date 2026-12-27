@@ -16,6 +16,11 @@ class TaskGenRequest(BaseModel):
     projectId: str
     featurePrompt: str
 
+class StudyToolRequest(BaseModel):
+    projectId: str
+    action: str
+    topic: str = ""
+
 @app.get("/health")
 def health_check():
     return {"status": "Python RAG Service Running"}
@@ -35,3 +40,8 @@ async def ask_ai(payload: QueryRequest):
 @app.post("/generate-tasks")
 async def create_ai_tasks(payload: TaskGenRequest):
     return generate_structured_tasks(payload.featurePrompt, payload.projectId)
+
+@app.post("/study-tools")
+async def study_tools(payload: StudyToolRequest):
+    from app.rag_pipeline import create_study_tool_output
+    return create_study_tool_output(payload.action, payload.topic, payload.projectId)

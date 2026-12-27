@@ -22,6 +22,7 @@ model Project {
   id          String   @id @default(uuid())
   name        String
   description String?
+  examDate    DateTime?
   ownerId     String
   owner       User     @relation("ProjectOwner", fields: [ownerId], references: [id])
   tasks       Task[]
@@ -36,6 +37,7 @@ model Task {
   status             Status   @default(TODO)
   priority           Priority @default(MEDIUM)
   storyPoints        Int      @default(1)
+  dueDate            DateTime?
   isAiGenerated      Boolean  @default(false)
   projectId          String
   project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)

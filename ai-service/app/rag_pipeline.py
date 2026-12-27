@@ -35,6 +35,22 @@ class GeneratedTask(BaseModel):
 class TaskListResponse(BaseModel):
     tasks: List[GeneratedTask]
 
+class QuizQuestion(BaseModel):
+    question: str
+    options: List[str]
+    answer: str
+    explanation: str
+
+class QuizResponse(BaseModel):
+    questions: List[QuizQuestion]
+
+class Flashcard(BaseModel):
+    front: str
+    back: str
+
+class FlashcardResponse(BaseModel):
+    flashcards: List[Flashcard]
+
 def extract_and_ingest_pdf(file_bytes: bytes, file_name: str, project_id: str) -> int:
     doc = fitz.open(stream=file_bytes, filetype="pdf")
     splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
@@ -121,3 +137,37 @@ Student Request: {feature_prompt}"""
 
     result = structured_llm.invoke(prompt)
     return result.model_dump()
+
+def create_study_tool_output(action: str, topic: str, project_id: str) -> dict:
+    """Create a summary, quiz, or flashcards only from uploaded material."""
+    docs = retrieve_project_context(topic or "important study topics", project_id, limit=8)
+    if not docs:
+        return {"message": "Upload study material first.", "data": []}
+
+    context = "\n\n".join([doc["text"] for doc in docs])
+    if action == "summary":
+        prompt = f"""Summarize the following study material for a student.
+Use simple language, headings, and bullet points. Do not add facts outside the text.
+
+Material:
+{context}"""
+        return {"message": "Summary created", "data": llm.invoke(prompt).content}
+
+    if action == "quiz":
+        structured_llm = llm.with_structured_output(QuizResponse)
+        prompt = f"""Create 5 multiple-choice questions from this study material.
+Each question needs exactly four options, the correct answer, and a short explanation.
+
+Material:
+{context}"""
+        return {"message": "Quiz created", "data": structured_llm.invoke(prompt).model_dump()}
+
+    if action == "flashcards":
+        structured_llm = llm.with_structured_output(FlashcardResponse)
+        prompt = f"""Create 8 concise question-and-answer flashcards from this study material.
+
+Material:
+{context}"""
+        return {"message": "Flashcards created", "data": structured_llm.invoke(prompt).model_dump()}
+
+    return {"message": "Unknown study tool", "data": []}

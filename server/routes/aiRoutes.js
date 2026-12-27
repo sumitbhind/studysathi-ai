@@ -18,5 +18,6 @@ router.use(protect);
 router.post('/:projectId/upload-doc', upload.single('file'), aiController.uploadProjectDoc);
 router.post('/:projectId/ask', aiController.askProjectAssistant);
 router.post('/:projectId/generate-tasks', aiController.generateAndSaveTasks);
+router.post('/:projectId/study-tools', aiController.runStudyTool);
 
 module.exports = router;

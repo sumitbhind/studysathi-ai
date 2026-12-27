@@ -107,3 +107,21 @@ exports.generateAndSaveTasks = async (req, res) => {
         return res.status(500).json({ message: 'Failed to generate tasks.' });
     }
 };
+
+exports.runStudyTool = async (req, res) => {
+    try {
+        const { projectId } = req.params;
+        const { action, topic } = req.body;
+        if (!['summary', 'quiz', 'flashcards'].includes(action)) {
+            return res.status(400).json({ message: 'Invalid study tool' });
+        }
+        if (!(await ensureOwnedProject(projectId, req.user.id))) {
+            return res.status(404).json({ message: 'Subject not found.' });
+        }
+        const aiResponse = await axios.post(`${AI_SERVICE_URL}/study-tools`, { projectId, action, topic });
+        return res.json(aiResponse.data);
+    } catch (error) {
+        console.error('Study Tool Error:', error.response?.data || error.message);
+        return res.status(500).json({ message: 'Study tool failed to respond.' });
+    }
+};

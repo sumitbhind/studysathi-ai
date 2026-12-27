@@ -1,0 +1,18 @@
+.header-actions,
+.task-actions {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.danger { color: #a52f2f; border-color: #e9bbbb; }
+.text-button { background: transparent; color: #6257e8; font-size: .75rem; font-weight: 700; }
+.danger-text { color: #a52f2f; }
+
+.progress-panel { margin: -.8rem 0 2.2rem; }
+.progress-panel strong { display: block; }
+.progress-panel span { color: #667085; font-size: .78rem; }
+.progress-track { height: 9px; margin-top: .8rem; border-radius: 999px; overflow: hidden; background: #eef0f7; }
+.progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6257e8, #8e87ff); transition: width .25s ease; }
+.loading { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); padding: .65rem 1rem; border-radius: 9px; background: #1d2440; color: #fff; font-size: .82rem; }
